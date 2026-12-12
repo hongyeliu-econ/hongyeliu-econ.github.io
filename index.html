@@ -11,7 +11,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hongyeliu-econ.github.io/">
   <link rel="canonical" href="https://hongyeliu-econ.github.io/">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" sizes="144x144" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="favicon.png">
   <link rel="preload" href="newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script type="application/ld+json">
@@ -33,7 +34,7 @@
       if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
   <script src="site.js?v=3" defer></script>
   <script src="mesh.js?v=3" defer></script>
 </head>
@@ -42,7 +43,9 @@
   <a href="#main" class="skip">Skip to content</a>
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="signature" href="#about" aria-label="Hongye Liu, home">Hongye Liu</a>
+      <a class="emblem" href="#about" aria-label="Home">
+        <img src="favicon.png" width="44" height="44" alt="">
+      </a>
       <nav id="sections" aria-label="Main">
         <a href="#about" aria-current="location">About</a>
         <a href="#research">Research</a>
@@ -120,6 +123,7 @@
   <footer>
     <div class="wrap footer-inner">
       <span>© <span id="year">2026</span> Hongye Liu</span>
+      <q class="motto" cite="https://cultistsimulator.fandom.com/wiki/Sunset_Diaries" title="Cultist Simulator · Kinship">As within, so without. One way or another.</q>
       <a class="to-top" href="#about">Back to top<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V3m-6 6 6-6 6 6"/></svg></a>
     </div>
   </footer>
