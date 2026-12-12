@@ -264,6 +264,13 @@ h2 { font-size: clamp(34px, 2.9vw, 41px); letter-spacing: -.041em; font-weight: 
 }
 article h3 { font-size: clamp(26px, 2.46vw, 35px); letter-spacing: -.03em; }
 .authors { color: var(--quiet); margin-top: 7px; }
+.authors a {
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+  text-underline-offset: .2em;
+}
+.authors a:is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: currentColor; }
 .abstract { margin-top: 10px; }
 .abstract summary {
   display: flex;
