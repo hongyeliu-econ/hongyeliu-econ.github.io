@@ -33,9 +33,9 @@
       if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="site.js?v=2" defer></script>
-  <script src="mesh.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="site.js?v=3" defer></script>
+  <script src="mesh.js?v=3" defer></script>
 </head>
 <body>
   <canvas id="background" aria-hidden="true"></canvas>
@@ -49,31 +49,6 @@
         <a href="#education">Education</a>
       </nav>
       <div class="settings">
-        <button class="appearance" id="appearance" type="button" aria-label="Background settings" aria-controls="preferences" aria-expanded="false" title="Background settings" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7c6 0 6-5 11-3s4 4 9 2M2 13c6 0 6-5 11-3s4 4 9 2M2 19c6 0 6-5 11-3s4 4 9 2"/></svg>
-          <span>Background</span>
-          <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
-        </button>
-        <div id="preferences" class="glass" hidden>
-          <fieldset>
-            <legend>Background</legend>
-            <label>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7c6 0 6-5 11-3s4 4 9 2M2 13c6 0 6-5 11-3s4 4 9 2M2 19c6 0 6-5 11-3s4 4 9 2"/></svg>
-              Waves<input type="radio" name="scene" value="waves" checked>
-            </label>
-            <label>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 12-2 5 10-6 8-12-5zM4 5l17 8-18 3L16 3l-1 18z"/></svg>
-              Mesh<input type="radio" name="scene" value="mesh">
-            </label>
-            <label>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg>
-              Plain<input type="radio" name="scene" value="plain">
-            </label>
-          </fieldset>
-          <button id="motion" class="motion" type="button" role="switch" aria-checked="false">
-            <span>Motion</span><span class="track"></span>
-          </button>
-        </div>
         <button id="theme" type="button" class="icon-button" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode" hidden>
           <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 13.6A9 9 0 0 1 10.4 3.3a8.9 8.9 0 1 0 10.3 10.3Z"/></svg>
           <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
