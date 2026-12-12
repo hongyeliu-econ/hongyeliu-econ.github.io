@@ -1,18 +1,28 @@
-/* One fixed, full-viewport mesh. Only the points move between frames. */
+/* Both backgrounds share a single fixed canvas, pointer and frame clock. */
 (() => {
-  const canvas = document.getElementById('mesh');
+  const canvas = document.getElementById('background');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const toggle = document.getElementById('motion');
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
+  const chooser = document.getElementById('preferences');
+  const styles = Array.from(chooser.querySelectorAll('input[name=scene]'));
+  let scene = 'waves';
+  try {
+    const saved = localStorage.getItem('scene');
+    if (styles.some(option => option.value === saved)) scene = saved;
+  } catch {}
   const pointer = { x: 0, y: 0, active: false };
+  const ripple = { x: 0, y: 0, strength: 0 };
   let preference;
   try { preference = localStorage.getItem('motion'); } catch {}
   let motion = preference == null ? !reduced.matches : preference === 'on';
-  let width, height, points, faces, edges, spacing, dark;
+  let width, height, points, faces, edges, spacing, dark, waves;
   let frame = 0, last = 0, time = 0, settling = 0;
   const clamp = n => Math.max(0, Math.min(1, n));
+  let stroke, boat;
 
   // Build a Delaunay triangulation once per layout. A new point replaces
   // the triangles whose circumcircles contain it, keeping the outer edges.
@@ -52,14 +62,7 @@
     return tris.filter(({a,b,c}) => a.id >= 0 && b.id >= 0 && c.id >= 0);
   }
 
-  function layout() {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio || 1, 2, 3800 / Math.max(width, height));
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  function buildMesh() {
     spacing = Math.max(width < 680 ? 81 : 111, Math.sqrt(width * height / 185));
     // A stable seed avoids flicker when the mobile browser chrome resizes.
     let seed = 4279;
@@ -92,8 +95,6 @@
       line(c, a);
     }
     edges = [...lines.values()];
-    render(0);
-    request();
   }
 
   function advance(p, dt) {
@@ -109,12 +110,10 @@
     p.dy += p.vy * dt;
     p.x = x + p.dx;
     p.y = y + p.dy;
-    p.focus += (force - p.focus) * (1 - Math.exp(-dt * 8));
+    p.focus += (force * p.fade - p.focus) * (1 - Math.exp(-dt * 8));
   }
 
-  function render(dt) {
-    if (!points) return;
-    ctx.clearRect(0, 0, width, height);
+  function drawMesh(dt) {
     const palette = dark ? ['#bebec2', '#bbbbbe', '#f3f3f4'] : ['#929297', '#ababaf', '#68686b'];
     if (motion) for (const p of points) advance(p, dt);
     for (const {a, b, c, tint, alpha} of faces) {
@@ -146,15 +145,204 @@
     ctx.globalAlpha = 1;
   }
 
+  // A pleated strip projected into the viewport. Each line traces a fixed
+  // coordinate across the surface. The folds darken where the lines converge.
+  function buildWaves() {
+    const compact = width <= 720;
+    const count = compact ? 60 : 102;
+    const steps = Math.min(280, Math.max(118, Math.round(width / 7)));
+    const lines = [];
+    const gradient = ctx.createLinearGradient(0, 0, width, 0);
+    const rgb = dark ? '227,227,233' : '74,74,81';
+    const stops = compact
+      ? [[0,.88],[.15,.21],[.38,.12],[.65,.16],[.84,.36],[1,.94]]
+      : [[0,1],[.14,.42],[.26,.13],[.44,.14],[.64,.52],[.84,.86],[1,1]];
+    for (const [x, alpha] of stops) {
+      gradient.addColorStop(x, 'rgba(' + rgb + ',' + alpha + ')');
+    }
+    for (let i = 0; i < count; i++) {
+      const v = i / (count - 1) * 2 - 1;
+      const taper = Math.pow(Math.max(0, 1 - v*v), .38);
+      // A few of the rendered lines double as hit targets and sailing paths.
+      const path = desktop.matches && i % 6 === 0 ? new Float32Array((steps + 1) * 2) : null;
+      lines.push({ v, alpha: (.052 + .166 * taper) * (dark ? .8 : 1), path });
+    }
+    const paths = lines.filter(line => line.path).map(line => line.path);
+    return { lines, steps, gradient, compact, paths };
+  }
+
+  // Every strand runs left to right. Interpolate between the same two
+  // vertices that the canvas joins, including the mouse displacement.
+  function surface(path, x) {
+    let a = 0, b = waves.steps;
+    while (b - a > 1) {
+      const mid = (a + b) >> 1;
+      if (path[2*mid] < x) a = mid;
+      else b = mid;
+    }
+    const mix = (x - path[2*a]) / (path[2*b] - path[2*a]);
+    return path[2*a+1] * (1 - mix) + path[2*b+1] * mix;
+  }
+
+  function play(event, now) {
+    if (boat || !desktop.matches || reduced.matches || event.pointerType !== 'mouse' ||
+        event.type !== 'pointermove' || event.buttons || !chooser.hidden || !waves) {
+      stroke = null;
+      return;
+    }
+    const {x, y} = pointer;
+    if (!waves.paths.some(path => Math.abs(surface(path, x) - y) < 96)) return;
+    if (!stroke || now - stroke.last > 2600) {
+      stroke = { x, y, last: now, dx: 0, dy: 0, count: 0 };
+      return;
+    }
+    const dx = x - stroke.x, dy = y - stroke.y;
+    const length = Math.hypot(dx, dy);
+    if (length < 52) return;
+    // Count new directions, independent of mouse polling rate. One long
+    // sweep counts only once, even if it spans the entire viewport.
+    if (dx * stroke.dx + dy * stroke.dy < .25 * length) stroke.count++;
+    Object.assign(stroke, { x, y, last: now, dx: dx / length, dy: dy / length });
+    if (stroke.count < 8) return;
+    const direction = x > width / 2 ? 1 : -1;
+    const gutter = document.getElementById('about').getBoundingClientRect().left;
+    boat = { start: time, direction, distance: Math.min(244, gutter + 6) };
+    stroke = null;
+  }
+
+  function sail() {
+    const progress = (time - boat.start) / 6;
+    if (progress >= 1) { boat = null; return; }
+    const { direction, distance } = boat;
+    const inset = distance * (1 - progress) + 12;
+    const x = direction > 0 ? width - inset : inset;
+    const path = direction > 0 ? waves.paths.at(-1) : waves.paths[4];
+    const water = x => Math.max(116, surface(path, x));
+    const y = water(x);
+    const slope = (water(x + 16) - water(x - 16)) / 32;
+    const fade = clamp(progress * 8) * clamp((1 - progress) * 5);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(x, y);
+    ctx.scale(direction, 1);
+    ctx.rotate(.35 * Math.atan(slope * direction) + .055 * Math.sin(4 * time));
+
+    // A narrow wake and three small reflections trail the paper folds.
+    ctx.strokeStyle = dark ? '#f4a8a8' : '#9c3744';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 3; i++) {
+      const p = (progress * 4 + i / 3) % 1;
+      ctx.globalAlpha = fade * .6 * (1 - p);
+      ctx.beginPath();
+      ctx.moveTo(-9 - p * 51, 2 + i * 3);
+      ctx.quadraticCurveTo(-3 - p * 49, 4 + i * 3, 9 - p * 47, 2 + i * 3);
+      ctx.stroke();
+      const radius = 3.6 * Math.sin(Math.PI * p);
+      ctx.save();
+      ctx.translate(-22 - 45 * p, -8 - 8 * i - 12 * p);
+      ctx.scale(radius, radius);
+      ctx.fillStyle = dark ? '#ffdd9b' : '#b2782a';
+      ctx.globalAlpha = fade * .9;
+      ctx.fill(glint);
+      ctx.restore();
+    }
+    ctx.globalAlpha = fade;
+    ctx.translate(0, 1.4 * Math.sin(time * 3.5));
+    for (const [fold, day, night] of paper) {
+      ctx.fillStyle = dark ? night : day;
+      ctx.fill(fold);
+    }
+    ctx.restore();
+  }
+  const glint = new Path2D('M0 -1.4 Q.1 -.1 1 0 Q.1 .1 0 1.4 Q-.1 .1 -1 0 Q-.1 -.1 0 -1.4');
+  const paper = [
+    [new Path2D('M-25 -14 L0 -17 L25 -14 L0 -4Z'), '#722135', '#a1404b'],
+    [new Path2D('M-16 -7 L1 -27 L16 -7Z'), '#e67a6c', '#f9a098'],
+    [new Path2D('M1 -27 L16 -7 L0 -5Z'), '#ffcfb5', '#ffdfc4'],
+    [new Path2D('M-25 -14 L14 0 L-14 0Z'), '#932a3d', '#cc505b'],
+    [new Path2D('M25 -14 L14 0 L-14 0Z'), '#c8444a', '#f27870']
+  ];
+
+  function drawWaves(dt) {
+    const { lines, steps, gradient, compact } = waves;
+    const t = time * .21;
+    const h = Math.min(height, Math.max(650, width * .78), 1030);
+    const radius = Math.min(246, width * .39);
+    const response = 1 - Math.exp(-dt * 7);
+    ripple.strength += ((pointer.active ? 1 : 0) - ripple.strength) * response;
+    if (ripple.strength < .005) {
+      ripple.x = pointer.x;
+      ripple.y = pointer.y;
+    }
+    ripple.x += (pointer.x - ripple.x) * response;
+    ripple.y += (pointer.y - ripple.y) * response;
+    const bend = ripple.strength * radius * .20;
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = compact ? .66 : .78;
+    ctx.lineJoin = 'round';
+    const phase = .14 * Math.sin(.87*t);
+    const twist = .36 * Math.cos(.74*t);
+    for (const {v, alpha, path} of lines) {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps * 1.32 - .16;
+        const sweep = 6.25*u - .82 + phase;
+        const cross = 8.85*u + 2.12*v + twist;
+        const x = width * (u + .082*v*Math.sin(5*u + .75*v + phase));
+        const center = .50 + .25*Math.sin(sweep) + .076*Math.sin(10.65*u + .9 - phase);
+        const fold = .215*v*Math.cos(cross - .70) + .068*Math.sin(12*u - 2.3*v + phase)
+          + .13*v + .037*Math.cos(7*u + v*4 + t);
+        let y = (center + fold) * h + Math.min(120, (height - h) * .41);
+        if (compact) {
+          const arc = .24*Math.sin(5.05*u + .31 + phase) + .055*Math.sin(8*u + .8 - phase);
+          y = Math.min(height * .39, 356) + Math.min(width, 550) * (arc + .92*fold);
+        }
+        if (bend > .1 && Math.abs(x - ripple.x) < radius) {
+          const dx = (x - ripple.x) / radius;
+          const dy = (y - ripple.y) / radius;
+          const q = Math.max(0, 1 - dx*dx - dy*dy);
+          y += bend * q*q * Math.cos(6*(1-q) - t*1.7);
+        }
+        if (path) { path[2*i] = x; path[2*i+1] = y; }
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (boat) sail();
+  }
+
+  function layout() {
+    stroke = boat = null;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(Math.max(devicePixelRatio || 1, 1.5), 2, 3500 / Math.max(width, height));
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (scene === 'mesh') buildMesh();
+    if (scene === 'waves') waves = buildWaves();
+    render(0);
+    request();
+  }
+  function render(dt) {
+    if (!width || !height || scene === 'plain') return;
+    ctx.clearRect(0, 0, width, height);
+    if (scene === 'mesh') drawMesh(dt);
+    else drawWaves(dt);
+  }
+
   function request() {
-    if (!frame && motion && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && motion && scene !== 'plain' && !document.hidden) frame = requestAnimationFrame(tick);
   }
   function tick(now) {
     frame = 0;
-    if (!motion || document.hidden) { last = 0; return; }
-    // Use a lower frame rate for the slow drift between interactions.
-    if (!last || now - last >= (now < settling ? 15 : 40)) {
-      const dt = Math.min(.05, (now - last) / 1000);
+    if (!motion || document.hidden || scene === 'plain') { last = 0; return; }
+    // Spend most of the frame budget on the short pointer response.
+    if (!last || now - last >= (boat || now < settling ? 15 : 40)) {
+      const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
       last = now;
       time += dt;
       render(dt);
@@ -162,47 +350,76 @@
     request();
   }
   function release() {
+    stroke = null;
     pointer.active = false;
     settling = performance.now() + 850;
   }
   function follow(event) {
-    if (!motion) return;
+    if (!motion || scene === 'plain') return;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     pointer.active = true;
-    settling = performance.now() + 600;
+    const now = performance.now();
+    settling = now + 600;
+    if (scene === 'waves') play(event, now);
+  }
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = last = 0;
+    release();
+    if (boat) {
+      boat = null;
+      render(0);
+    }
+  }
+  function sync() {
+    canvas.classList.toggle('plain', scene === 'plain');
+    toggle.disabled = scene === 'plain';
+    toggle.setAttribute('aria-checked', String(motion && !toggle.disabled));
+    styles.forEach(option => { option.checked = option.value === scene; });
   }
   function setMotion(on) {
     motion = on;
-    toggle.setAttribute('aria-checked', String(motion));
+    sync();
     if (on) request();
-    else {
-      release();
-      if (frame) cancelAnimationFrame(frame);
-      frame = last = 0;
-      layout();
-    }
+    else stop();
   }
   function theme() {
     dark = root.dataset.theme === 'dark';
+    if (width && scene === 'waves') waves = buildWaves();
     render(0);
   }
 
-  toggle.hidden = false;
-  toggle.setAttribute('aria-checked', String(motion));
+  document.getElementById('appearance').hidden = false;
+  sync();
+  chooser.addEventListener('change', event => {
+    if (event.target.name !== 'scene') return;
+    scene = event.target.value;
+    try { localStorage.setItem('scene', scene); } catch {}
+    stroke = boat = null;
+    stop();
+    ripple.strength = 0;
+    sync();
+    layout();
+  });
   toggle.addEventListener('click', () => {
     preference = motion ? 'off' : 'on';
     try { localStorage.setItem('motion', preference); } catch {}
     setMotion(!motion);
   });
-  reduced.addEventListener('change', () => { if (!preference) setMotion(!reduced.matches); });
+  desktop.addEventListener('change', layout);
+  reduced.addEventListener('change', () => {
+    stroke = boat = null;
+    if (!preference) setMotion(!reduced.matches);
+    render(0);
+  });
   window.addEventListener('pointermove', follow, {passive:true});
   window.addEventListener('pointerdown', follow, {passive:true});
   window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(); });
   window.addEventListener('pointercancel', release);
   document.documentElement.addEventListener('pointerleave', release);
   window.addEventListener('blur', release);
-  document.addEventListener('visibilitychange', () => { release(); request(); });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : request());
   new MutationObserver(theme).observe(root, {attributes:true, attributeFilter:['data-theme']});
   new ResizeObserver(layout).observe(canvas);
   theme();
