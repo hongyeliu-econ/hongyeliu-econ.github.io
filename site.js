@@ -17,48 +17,32 @@
   });
 
   const menu = byId('menu');
-  const appearance = byId('appearance');
   const header = document.querySelector('.masthead');
   const nav = byId('sections');
-  const preferences = byId('preferences');
   const mobile = matchMedia('(max-width: 720px)');
-  let active;
-  function closePanel(restore = false) {
-    if (!active) return;
-    const trigger = active;
-    active = null;
-    trigger.setAttribute('aria-expanded', 'false');
+  function closeMenu(restore = false) {
+    if (!nav.classList.contains('open')) return;
+    menu.setAttribute('aria-expanded', 'false');
     nav.classList.remove('open');
-    preferences.hidden = true;
-    if (restore) trigger.focus({ preventScroll: true });
+    if (restore) menu.focus({ preventScroll: true });
   }
-  for (const trigger of [menu, appearance]) {
-    trigger.addEventListener('click', event => {
-      const wasOpen = active === trigger;
-      closePanel();
-      if (wasOpen) return;
-      active = trigger;
-      active.setAttribute('aria-expanded', 'true');
-      if (trigger === menu) nav.classList.add('open');
-      else preferences.hidden = false;
-      if (!event.detail) {
-        const next = trigger === menu ? nav.querySelector('a') : preferences.querySelector(':checked');
-        next?.focus({ preventScroll: true });
-      }
-    });
-  }
+  menu.addEventListener('click', event => {
+    if (nav.classList.contains('open')) return closeMenu();
+    menu.setAttribute('aria-expanded', 'true');
+    nav.classList.add('open');
+    if (!event.detail) nav.querySelector('a')?.focus({ preventScroll: true });
+  });
   function outside(event) {
-    if (!active || active.contains(event.target) || byId(active.getAttribute('aria-controls')).contains(event.target)) return;
-    closePanel();
+    if (!menu.contains(event.target) && !nav.contains(event.target)) closeMenu();
   }
   document.addEventListener('pointerdown', outside);
   document.addEventListener('focusin', outside);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closePanel(true);
+    if (event.key === 'Escape') closeMenu(true);
   });
-  mobile.addEventListener('change', () => closePanel());
+  mobile.addEventListener('change', () => closeMenu());
   nav.addEventListener('click', event => {
-    if (event.target.closest('a')) closePanel();
+    if (event.target.closest('a')) closeMenu();
   });
   menu.hidden = false;
   root.classList.add('ready');
