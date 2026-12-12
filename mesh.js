@@ -164,12 +164,51 @@
     if (stroke.count < 8) return;
     const direction = x > width / 2 ? 1 : -1;
     const gutter = document.getElementById('about').getBoundingClientRect().left;
-    boat = { start: time, direction, distance: Math.min(244, Math.max(44, gutter - 36)) };
+    boat = { start: time, direction, gutter, distance: Math.min(244, Math.max(44, gutter - 36)) };
     stroke = null;
   }
 
+  // A pointed maple silhouette, with a bent stem and two lighter paper folds.
+  const maple = new Path2D(
+    'M0 -11 L2 -6 L4 -7 L3 -1 L7 -6 L7 -3 L11 -4 L9 0 L10 1 L4 4 L5 6 L.5 5 ' +
+    'Q.8 9 -1 11 L-2 10 Q0 8 -.5 5 L-5 6 L-4 4 L-10 1 L-9 0 L-11 -4 L-7 -3 L-7 -6 L-3 -1 L-4 -7 L-2 -6Z'
+  );
+  const facets = new Path2D('M0 -11 L2 -6 L4 -7 L3 -1 L0 5Z M0 5 L-11 -4 L-7 -3 L-7 -6 L-3 -1Z');
+  const scarlet = ['#c12936', '#e24637', '#a81e37'];
+  const vermilion = ['#ff685b', '#ff8870', '#ee4d5c'];
+
+  function flutter(elapsed, inset, y, fade) {
+    // Local +x follows the bow. Keep the eddy in the margin as the boat
+    // approaches either edge, letting the last leaves trail in its wake.
+    const ahead = Math.min(60, inset - 12);
+    const astern = Math.min(84, boat.gutter - inset - 12);
+    const lift = Math.min(114, y - 23);
+    const breeze = .38 * Math.sin(2.1 * elapsed);
+    const colors = dark ? vermilion : scarlet;
+    for (let i = 0; i < 6; i++) {
+      const age = (elapsed / (4.2 + .23 * Math.sin(i)) + i / 6) % 1;
+      const turn = (1.65 + .15 * Math.cos(2 * i)) * elapsed + 1.4 * i + breeze;
+      const depth = Math.sin(turn);
+      const x = (ahead - astern + (ahead + astern) * Math.cos(turn)) / 2;
+      const h = -lift * (1 - age) - 5 - 6 * depth;
+      const size = .77 + .15 * depth;
+      const roll = Math.cos(1.1 * Math.sin(turn * 1.7) + .65 * Math.sin(i * 2));
+      ctx.save();
+      ctx.globalAlpha = fade * clamp(age * 7) * clamp((1 - age) * 5) * (.86 + .14 * depth);
+      ctx.translate(x, h);
+      ctx.rotate(i + .9 * Math.cos(turn) + .55 * elapsed * (i % 2 ? 1 : -1));
+      ctx.scale(size * roll, size);
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fill(maple);
+      ctx.fillStyle = 'rgba(255,197,144,.38)';
+      ctx.fill(facets);
+      ctx.restore();
+    }
+  }
+
   function sail() {
-    const progress = (time - boat.start) / 6;
+    const elapsed = time - boat.start;
+    const progress = elapsed / 6;
     if (progress >= 1) { boat = null; return; }
     const { direction, distance } = boat;
     const inset = distance * (1 - progress) + 12;
@@ -184,6 +223,7 @@
     ctx.globalAlpha = fade;
     ctx.translate(x, y);
     ctx.scale(direction, 1);
+    flutter(elapsed, inset, y, fade);
     ctx.rotate(.35 * Math.atan(slope * direction) + .055 * Math.sin(4 * time));
 
     // A narrow wake and three small reflections trail the paper folds.
