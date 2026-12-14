@@ -11,11 +11,11 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hongyeliu-econ.github.io/">
   <link rel="canonical" href="https://hongyeliu-econ.github.io/">
-  <link rel="icon" type="image/png" sizes="144x144" href="favicon.png">
-  <link rel="apple-touch-icon" sizes="144x144" href="favicon.png">
-  <link rel="preload" href="newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="noto-serif-sc-name.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" type="image/png" sizes="144x144" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="assets/images/favicon.png">
+  <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-serif-sc-name.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -23,7 +23,7 @@
     "mainEntity": {
       "@type": "Person",
       "name": "Hongye Liu",
-      "image": "https://hongyeliu-econ.github.io/portrait.png",
+      "image": "https://hongyeliu-econ.github.io/assets/images/portrait.png",
       "url": "https://hongyeliu-econ.github.io/",
       "affiliation": { "@type": "CollegeOrUniversity", "name": "Tsinghua University" },
       "alumniOf": { "@type": "CollegeOrUniversity", "name": "Renmin University of China" }
@@ -35,9 +35,9 @@
       if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=6">
-  <script src="site.js?v=3" defer></script>
-  <script src="mesh.js?v=4" defer></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=6">
+  <script src="assets/js/site.js?v=3" defer></script>
+  <script src="assets/js/background.js?v=4" defer></script>
 </head>
 <body>
   <canvas id="background" aria-hidden="true"></canvas>
@@ -45,7 +45,7 @@
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a class="emblem" href="#about" aria-label="Home">
-        <img src="favicon.png" width="44" height="44" alt="">
+        <img src="assets/images/favicon.png" width="44" height="44" alt="">
       </a>
       <nav id="sections" aria-label="Main">
         <a href="#about" aria-current="location">About</a>
@@ -72,7 +72,7 @@
         <span class="name-zh" lang="zh-Hans">刘弘烨</span>
       </h1>
       <div class="portrait">
-        <img src="portrait.png" width="1254" height="1254" alt="Hongye Liu’s profile image" fetchpriority="high">
+        <img src="assets/images/portrait.png" width="1254" height="1254" alt="Hongye Liu’s profile image" fetchpriority="high">
       </div>
       <div class="bio">
         <p>I’m a second-year PhD student in theoretical economics at Tsinghua University’s School of Economics and Management.</p>

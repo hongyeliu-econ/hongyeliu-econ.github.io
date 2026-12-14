@@ -2,17 +2,35 @@
 
 [Academic homepage](https://hongyeliu-econ.github.io/) · Department of Economics, Tsinghua University
 
-The site is served from the root of `main` by GitHub Pages. It has no build step or package dependencies.
+GitHub Pages publishes the root of `main`. The site uses plain HTML, CSS and JavaScript and needs no build step.
 
-## Editing
+## Where to edit
 
-- Update the biography, working papers and education in `index.html`. The paper title links to the latest draft. Its summary expands in place.
-- Replace `portrait.png` to update the profile picture. The header and browser tab use a separate 144 × 144 copy of the emblem in `favicon.png`.
-- Change typography, layout and theme colors in `styles.css`.
-- The Chinese name uses a three-character [Noto Serif SC](noto-serif-sc-license.txt) subset. Update the font subset and CSS Unicode range if the name changes.
-- The navigation, theme switch and email copy control live in `site.js`.
-- `mesh.js` draws two layers of full-screen curves. The animation pauses in hidden tabs and respects the visitor’s reduced motion setting. Only the color theme is saved.
+| Task | File |
+| --- | --- |
+| Update the biography, email, research or education | [index.html](index.html) |
+| Replace the profile picture | [assets/images/portrait.png](assets/images/portrait.png) |
+| Change the header emblem and browser icon | [assets/images/favicon.png](assets/images/favicon.png) |
+| Adjust typography, spacing, colors or mobile layout | [assets/css/styles.css](assets/css/styles.css) |
+| Change the navigation, theme switch or email copy button | [assets/js/site.js](assets/js/site.js) |
+| Adjust the interactive curves and paper boat animation | [assets/js/background.js](assets/js/background.js) |
+| Manage web fonts and their licenses | [assets/fonts/](assets/fonts/) |
 
-To preview changes, run `python3 -m http.server 8000 --bind 127.0.0.1` in the project directory and open [localhost](http://127.0.0.1:8000/).
+## Common updates
 
-The site hosts the Latin subsets of [Newsreader](newsreader-license.txt), [Inter](inter-license.txt) and [Almendra](almendra-license.txt) under the SIL Open Font License. The footer quotation comes from the [Kinship ending of Cultist Simulator](https://cultistsimulator.fandom.com/wiki/Endgame_conditions#Kinship).
+- **Add a paper.** Copy an `<article>` inside `#research` in `index.html`. Update the status, date, title, PDF link, coauthor links and summary. Keep the visible date and the `datetime` attribute in sync.
+- **Replace the portrait.** Use a square PNG with the same filename. The 144 × 144 emblem is independent. If you rename the portrait, update the image tag and the structured data in `index.html`.
+- **Change a font.** Font paths in the stylesheet start with `../fonts/`. Match any preloads in `index.html` to the same files. The Chinese name uses a three-character subset, so changing the characters also requires updating the font and its CSS `unicode-range`.
+- **Publish a style or script change.** Increment the corresponding `?v=` number in `index.html` to refresh cached copies. Commit the changed files together on `main`.
+
+## Local preview
+
+Run the following command from the repository root and open [localhost](http://127.0.0.1:8000/).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+## Credits
+
+The site hosts subsets of [Newsreader](assets/fonts/newsreader-license.txt), [Inter](assets/fonts/inter-license.txt), [Almendra](assets/fonts/almendra-license.txt) and [Noto Serif SC](assets/fonts/noto-serif-sc-license.txt) under the SIL Open Font License. The footer quotation comes from the [Kinship ending of Cultist Simulator](https://cultistsimulator.fandom.com/wiki/Endgame_conditions#Kinship).
