@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2=".8">
+      <stop stop-color="#10c8d7"/>
+      <stop offset="1" stop-color="#00a1b8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sea)" d="M0 0H100V100H0Z"/>
+  <path fill="#064e77" opacity=".37" d="M50 0H100V100H50Z"/>
+  <g fill="none" stroke="#9af7f5" stroke-width="1.35" opacity=".36">
+    <circle cx="50" cy="50" r="49"/>
+    <circle cx="50" cy="50" r="42" stroke-dasharray="124.45 7.5" transform="rotate(140.5 50 50)"/>
+    <circle cx="20.3" cy="79.7" r="3.6"/>
+    <rect x="76.6" y="17.2" width="6.2" height="6.2" transform="rotate(45 79.7 20.3)"/>
+  </g>
+  <g fill="#fffef8">
+    <path id="branch" d="M22 50 Q22 46 17 40 L11 35 Q23 40 27 34
+      Q30 30 35 27 Q39 25 33 15 Q43 23 48 22 Q53 22 58 23
+      Q64 24 71 16 Q67 28 71 32 Q78 41 78 50 H72
+      Q72 41 66 35 Q61 30 56 40 Q56 30 51 28
+      Q44 27 37 32 Q32 36 39 44 Q28 39 28 50Z"/>
+    <use href="#branch" transform="rotate(180 50 50)"/>
+    <path id="shoot" d="M18 60 C16 38 47 20 70 32 C45 27 24 39 18 60Z"/>
+    <use href="#shoot" transform="rotate(180 50 50)"/>
+  </g>
+</svg>
