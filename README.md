@@ -9,7 +9,7 @@ GitHub Pages publishes the root of `main`. The site uses plain HTML, CSS and Jav
 | Task | File |
 | --- | --- |
 | Update the biography, email, research or education | [index.html](index.html) |
-| Replace the profile picture | [assets/images/portrait.png](assets/images/portrait.png) |
+| Replace the profile picture | [Original PNG](assets/images/portrait.png) and [WebP copy](assets/images/portrait.webp) |
 | Change the header emblem and browser icon | [assets/images/favicon.png](assets/images/favicon.png) |
 | Adjust typography, spacing, colors or mobile layout | [assets/css/styles.css](assets/css/styles.css) |
 | Change the navigation, theme switch or email copy button | [assets/js/site.js](assets/js/site.js) |
@@ -19,7 +19,7 @@ GitHub Pages publishes the root of `main`. The site uses plain HTML, CSS and Jav
 ## Common updates
 
 - **Add a paper.** Copy an `<article>` inside `#research` in `index.html`. Update the status, date, title, PDF link, coauthor links and summary. Keep the visible date and the `datetime` attribute in sync.
-- **Replace the portrait.** Replace `assets/images/portrait.png` and update the image dimensions in `index.html`. Adjust `object-position` to frame the face in the circle. Increment `?v=` in both the image tag and the structured data. The 144 × 144 emblem is independent.
+- **Replace the portrait.** Replace `assets/images/portrait.png`. In that directory, run `cwebp -q 88 -m 6 -metadata none portrait.png -o portrait.webp` to refresh the smaller WebP copy. In `index.html`, update the dimensions and alt text, then increment `?v=` on all three portrait URLs. The 144 × 144 emblem is independent.
 - **Change a font.** Font paths in the stylesheet start with `../fonts/`. Match any preloads in `index.html` to the same files. The Chinese name uses a three-character subset, so changing the characters also requires updating the font and its CSS `unicode-range`.
 - **Publish a style or script change.** Increment the corresponding `?v=` number in `index.html` to refresh cached copies. Commit the changed files together on `main`.
 
