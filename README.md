@@ -19,7 +19,7 @@ GitHub Pages publishes the root of `main`. The site uses plain HTML, CSS and Jav
 ## Common updates
 
 - **Add a paper.** Copy an `<article>` inside `#research` in `index.html`. Update the status, date, title, PDF link, coauthor links and summary. Keep the visible date and the `datetime` attribute in sync.
-- **Replace the portrait.** Use a square PNG with the same filename. The 144 × 144 emblem is independent. If you rename the portrait, update the image tag and the structured data in `index.html`.
+- **Replace the portrait.** Replace `assets/images/portrait.png` and update the image dimensions in `index.html`. Adjust `object-position` to frame the face in the circle. Increment `?v=` in both the image tag and the structured data. The 144 × 144 emblem is independent.
 - **Change a font.** Font paths in the stylesheet start with `../fonts/`. Match any preloads in `index.html` to the same files. The Chinese name uses a three-character subset, so changing the characters also requires updating the font and its CSS `unicode-range`.
 - **Publish a style or script change.** Increment the corresponding `?v=` number in `index.html` to refresh cached copies. Commit the changed files together on `main`.
 
