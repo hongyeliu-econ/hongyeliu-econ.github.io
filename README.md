@@ -9,7 +9,8 @@ GitHub Pages publishes the root of `main`. The site uses plain HTML, CSS and Jav
 | Task | File |
 | --- | --- |
 | Update the biography, email, research or education | [index.html](index.html) |
-| Replace the profile picture | [Original PNG](assets/images/portrait.png) and [WebP copy](assets/images/portrait.webp) |
+| Edit the portrait, eyelid paths and background symbols | [assets/images/portrait.svg](assets/images/portrait.svg) |
+| Adjust the blink interval, symbol scaling and thorn rotation | [assets/js/portrait.js](assets/js/portrait.js) |
 | Change the header emblem | [assets/images/thorn-ring.svg](assets/images/thorn-ring.svg) |
 | Change the browser and Apple touch icons | [assets/images/favicon.png](assets/images/favicon.png) |
 | Adjust typography, spacing, colors or mobile layout | [assets/css/styles.css](assets/css/styles.css) |
@@ -20,7 +21,8 @@ GitHub Pages publishes the root of `main`. The site uses plain HTML, CSS and Jav
 ## Common updates
 
 - **Add a paper.** Copy an `<article>` inside `#research` in `index.html`. Update the status, date, title, PDF link, coauthor links and summary. Keep the visible date and the `datetime` attribute in sync.
-- **Replace the portrait.** Replace `assets/images/portrait.png`. In that directory, run `cwebp -q 88 -m 6 -metadata none portrait.png -o portrait.webp` to refresh the smaller WebP copy. In `index.html`, update the dimensions and alt text, then increment `?v=` on all three portrait URLs. The header emblem and browser icon are independent of the portrait.
+- **Edit the portrait.** The homepage embeds two same-origin SVG files. Keep the `eye` and `thorns` IDs for the animations. Each symbol's `data-period` gives the seconds for one complete cycle. The eyes blink every 5–10 seconds and the white thorns turn every 8–15 seconds. Motion pauses in hidden tabs and respects reduced motion. Preview over HTTP to allow access to the SVG documents.
+- **Replace the artwork.** When changing the subject, update the [WebP fallback](assets/images/portrait.webp), the [PNG for structured data](assets/images/portrait.png) and the accessible name in `index.html`. Increment the changed asset URLs' `?v=` values. The browser icon is independent of the header emblem.
 - **Change a font.** Font paths in the stylesheet start with `../fonts/`. Match any preloads in `index.html` to the same files. The Chinese name uses a three-character subset, so changing the characters also requires updating the font and its CSS `unicode-range`.
 - **Publish a style or script change.** Increment the corresponding `?v=` number in `index.html` to refresh cached copies. Commit the changed files together on `main`.
 

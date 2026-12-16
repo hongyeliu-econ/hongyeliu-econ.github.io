@@ -35,8 +35,9 @@
       if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=6">
+  <link rel="stylesheet" href="assets/css/styles.css?v=7">
   <script src="assets/js/site.js?v=3" defer></script>
+  <script src="assets/js/portrait.js?v=1" defer></script>
   <script src="assets/js/background.js?v=4" defer></script>
 </head>
 <body>
@@ -45,7 +46,10 @@
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a class="emblem" href="#about" aria-label="Home">
-        <img src="assets/images/thorn-ring.svg" width="44" height="44" alt="">
+        <object data="assets/images/thorn-ring.svg?v=2" type="image/svg+xml"
+                width="44" height="44" tabindex="-1" aria-hidden="true">
+          <img src="assets/images/thorn-ring.svg?v=2" width="44" height="44" alt="">
+        </object>
       </a>
       <nav id="sections" aria-label="Main">
         <a href="#about" aria-current="location">About</a>
@@ -71,11 +75,13 @@
         <span class="name-divider" aria-hidden="true">|</span>
         <span class="name-zh" lang="zh-Hans">刘弘烨</span>
       </h1>
-      <picture class="portrait">
-        <source type="image/webp" srcset="assets/images/portrait.webp?v=3">
-        <img src="assets/images/portrait.png?v=3" width="1254" height="1254"
-             alt="Illustrated portrait of Hongye Liu" fetchpriority="high">
-      </picture>
+      <div class="portrait">
+        <object data="assets/images/portrait.svg?v=1" type="image/svg+xml" tabindex="-1"
+                role="img" aria-label="Illustrated portrait of Hongye Liu">
+          <img src="assets/images/portrait.webp?v=3" width="1254" height="1254"
+               alt="Illustrated portrait of Hongye Liu" loading="lazy">
+        </object>
+      </div>
       <div class="bio">
         <p>I’m a second-year PhD student in theoretical economics at Tsinghua University’s School of Economics and Management.</p>
         <p>I study the economics of <strong>data and algorithms</strong>.</p>
