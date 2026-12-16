@@ -26,19 +26,29 @@
     </pattern>
   </defs>
 
-  <!-- Each symbol scales about its own local origin. -->
+  <!-- Keep thin outlines readable as the symbols shrink, even in a small avatar. -->
+  <style>
+    #symbols [data-period] {
+      vector-effect: non-scaling-stroke;
+      stroke-width: clamp(1px, .78vw, 10px);
+    }
+  </style>
   <rect width="1254" height="1254" fill="url(#sea)"/>
-  <g id="symbols" fill="none" stroke="#adffff" stroke-width="9" stroke-linejoin="round">
-    <g transform="translate(208 306)">
-      <path data-period="19" d="M0-79 Q23-32 56 0 Q23 32 0 79 Q-23 32-56 0 Q-23-32 0-79Z"/>
+  <g id="symbols" fill="none" stroke-width="9" stroke-linejoin="round">
+    <g transform="translate(202 344)" stroke="#d1fff6">
+      <path data-period="13" d="M0-74 Q21-30 50 0 Q21 30 0 74 Q-21 30-50 0 Q-21-30 0-74Z"/>
     </g>
-    <g transform="translate(1042 289)"><circle data-period="23" r="56"/></g>
-    <g transform="translate(125 537)"><circle data-period="16" r="38"/></g>
-    <g transform="translate(237 840)">
-      <path data-period="21" d="M0-51 Q16-21 37 0 Q16 21 0 51 Q-16 21-37 0 Q-16-21 0-51Z"/>
+    <g transform="translate(1042 348)" stroke="#006f89">
+      <circle data-period="15" r="66"/>
     </g>
-    <g transform="translate(1080 740)">
-      <path data-period="24" d="M0-110 Q31-48 76 0 Q31 48 0 110 Q-31 48-76 0 Q-31-48 0-110Z"/>
+    <g transform="translate(1060 754)" stroke="#8cf3ed">
+      <path data-period="16" d="M0-130 Q36-55 86 0 Q36 55 0 130 Q-36 55-86 0 Q-36-55 0-130Z"/>
+    </g>
+    <g transform="translate(136 568)" stroke="#f8fff5">
+      <circle data-period="11" r="23"/>
+    </g>
+    <g transform="translate(228 841)" stroke="#60dedf">
+      <path data-period="12" d="M0-39 Q12-16 28 0 Q12 16 0 39 Q-12 16-28 0 Q-12-16 0-39Z"/>
     </g>
   </g>
 
