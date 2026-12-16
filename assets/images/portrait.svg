@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-labelledby="title">
+  <title id="title">Illustrated portrait of Hongye Liu</title>
+  <defs>
+    <radialGradient id="sea" cx=".46" cy=".44" r=".65">
+      <stop stop-color="#00b9c5"/>
+      <stop offset="1" stop-color="#00a6b7"/>
+    </radialGradient>
+    <linearGradient id="aqua" x2=".24" y2="1">
+      <stop stop-color="#14d9d6"/>
+      <stop offset="1" stop-color="#13e1e0"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#f8f5ee"/>
+      <stop offset="1" stop-color="#fdfbf6"/>
+    </linearGradient>
+    <linearGradient id="lapel" x1="0" x2=".64" y1="1" y2=".42">
+      <stop stop-color="#04375f"/>
+      <stop offset="1" stop-color="#021e3a"/>
+    </linearGradient>
+    <filter id="grain" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".31" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix values="2 0 0 0 -.5  2 0 0 0 -.5  2 0 0 0 -.5  0 0 0 0 1"/>
+    </filter>
+    <pattern id="paper" patternUnits="userSpaceOnUse" width="156" height="156">
+      <rect width="156" height="156" filter="url(#grain)"/>
+    </pattern>
+  </defs>
+
+  <!-- Each symbol scales about its own local origin. -->
+  <rect width="1254" height="1254" fill="url(#sea)"/>
+  <g id="symbols" fill="none" stroke="#adffff" stroke-width="9" stroke-linejoin="round">
+    <g transform="translate(208 306)">
+      <path data-period="19" d="M0-79 Q23-32 56 0 Q23 32 0 79 Q-23 32-56 0 Q-23-32 0-79Z"/>
+    </g>
+    <g transform="translate(1042 289)"><circle data-period="23" r="56"/></g>
+    <g transform="translate(125 537)"><circle data-period="16" r="38"/></g>
+    <g transform="translate(237 840)">
+      <path data-period="21" d="M0-51 Q16-21 37 0 Q16 21 0 51 Q-16 21-37 0 Q-16-21 0-51Z"/>
+    </g>
+    <g transform="translate(1080 740)">
+      <path data-period="24" d="M0-110 Q31-48 76 0 Q31 48 0 110 Q-31 48-76 0 Q-31-48 0-110Z"/>
+    </g>
+  </g>
+
+  <!-- Jacket, shirt and the two planes of the neck. -->
+  <path fill="#041c36" d="M0 1178 Q30 1154 104 1126 L348 1020 463 874 775 872 906 1028
+    C998 1067 1201 1134 1254 1175 V1254 H0Z"/>
+  <path fill="#04213d" d="M434 955 L809 937 758 1254 H489Z"/>
+  <path fill="url(#ivory)" d="M446 909 Q422 1000 488 1106 Q531 1173 563 1250
+    C590 1189 597 1146 566 1112 L471 962Z
+    M793 917 Q790 1001 705 1114 Q661 1172 662 1254 H711
+    C762 1134 842 1012 793 917Z"/>
+  <path fill="url(#lapel)" d="M345 1020 Q424 911 437 895 L454 880 455 915
+    C415 1001 497 1103 565 1254 H412 L361 1190 417 1130 305 1152Z"/>
+  <path fill="url(#lapel)" d="M785 879 C817 904 852 972 900 1025 L947 1146 835 1130
+    891 1184 835 1254 H693 C772 1083 830 996 792 931Z"/>
+  <path fill="#0c1f2f" d="M437 769 Q448 839 452 918 C468 1000 506 1057 574 1123
+    L625 1201 C685 1113 779 1047 784 921 Q785 823 792 770Z"/>
+  <path fill="url(#ivory)" d="M787 808 C739 856 692 898 633 935 Q624 941 622 955
+    C616 991 575 1034 584 1124 C611 1150 613 1155 625 1201
+    C681 1125 780 1036 784 923Z"/>
+
+  <!-- Hair behind the ears, then the split face and irregular fringe. -->
+  <path fill="#0b1722" d="M360 618 Q327 549 311 459 L303 432 298 394 298 353
+    Q298 318 305 298 L306 280 315 258 316 248 333 224 335 208
+    Q340 198 357 190 L373 172 368 169 Q377 155 397 147 L406 136 428 126
+    Q446 100 468 100 L480 97 493 86 Q505 72 521 71 L536 69 552 61 569 57
+    578 58 596 56 605 59 627 56 640 58 654 62 668 67 Q689 57 711 68
+    L725 78 741 77 Q761 79 775 100 L789 105 797 116 Q827 126 830 149
+    L845 160 855 169 859 181 874 191 883 202 884 210 899 225 901 237
+    910 252 913 278 915 302 920 324 920 343 922 360 917 407 911 440
+    Q901 510 866 565 L848 426 780 208 659 265 411 315Z"/>
+  <path fill="url(#aqua)" d="M586 251 Q621 321 663 465 L681 871 Q634 895 568 870
+    C440 810 414 760 380 681 Q339 695 315 658
+    C292 631 296 603 293 576 C291 557 272 532 284 505
+    Q300 480 339 505 L351 530 C359 494 352 428 374 381
+    Q375 342 383 313 L424 255Z"/>
+  <path fill="url(#ivory)" d="M589 263 C571 320 597 403 618 455
+    C638 503 625 601 622 680 Q610 718 617 737
+    C622 760 616 772 618 787 C603 854 618 878 629 881
+    Q670 884 700 861 C805 796 823 747 849 676
+    Q887 689 914 639 C929 613 919 590 932 552
+    C955 488 916 479 886 504 L875 529 Q866 486 866 441 L858 403
+    848 384 836 358 Q838 315 824 275 L793 229 745 192 692 215Z"/>
+  <path fill="#0b1722" d="M380 321 L384 324 391 319 408 295 419 288 428 279
+    420 302 464 276 Q478 282 503 258 L518 253 533 239 529 256 523 268
+    544 271 575 259 575 270 589 270 616 255 620 269 640 266 676 238
+    703 231 726 210 731 232 753 228 746 244 765 247 791 242 810 285
+    825 276 842 231 764 159 633 184 456 214 389 278Z"/>
+  <path fill="#0b1b29" d="M350 549 C316 509 294 513 305 538 C328 580 308 612 363 636 Q346 588 350 549Z
+    M876 544 C906 510 925 512 915 532 C891 572 910 594 866 630 Q879 588 876 544Z"/>
+  <path fill="#091624" d="M376 432 C428 381 551 370 608 439
+    C649 485 625 593 622 667 C617 555 622 493 571 454 C526 418 454 408 376 432Z
+    M616 666 Q625 669 639 664 L622 680Z"/>
+  <path fill="#0c1c2a" d="M553 739 L599 726 625 730 648 726 695 739 682 742 658 757
+    Q626 761 591 757 L566 742Z"/>
+  <path fill="#091420" d="M553 739 L599 726 625 730 648 726 695 739 Q623 747 553 739Z"/>
+  <rect width="1254" height="1254" fill="url(#paper)" opacity=".22" style="mix-blend-mode:soft-light"/>
+
+  <!-- The two eyes share one outline. The extra black curve tapers to both corners. -->
+  <defs>
+    <g id="eye">
+      <path d="M420 482 C472 459 512 457 565 510 C532 508 488 546 420 482Z">
+        <animate attributeName="d" begin="indefinite" dur=".32s" calcMode="spline"
+          keyTimes="0;.33;.46;1" keySplines=".36 0 .52 1;0 0 1 1;.24 0 .38 1"
+          values="M420 482 C472 459 512 457 565 510 C532 508 488 546 420 482Z;
+                  M420 482 C472 519 512 514 565 510 C512 514 472 519 420 482Z;
+                  M420 482 C472 519 512 514 565 510 C512 514 472 519 420 482Z;
+                  M420 482 C472 459 512 457 565 510 C532 508 488 546 420 482Z"/>
+      </path>
+      <path fill="black">
+        <animate attributeName="d" begin="indefinite" dur=".32s" calcMode="spline"
+          keyTimes="0;.33;.46;1" keySplines=".36 0 .52 1;0 0 1 1;.24 0 .38 1"
+          values="M420 482 C472 459 512 457 565 510 C512 457 472 459 420 482Z;
+                  M420 482 C472 502 512 497 565 510 C512 514 472 519 420 482Z;
+                  M420 482 C472 502 512 497 565 510 C512 514 472 519 420 482Z;
+                  M420 482 C472 459 512 457 565 510 C512 457 472 459 420 482Z"/>
+      </path>
+    </g>
+  </defs>
+  <use href="#eye" fill="#fdfbf7"/>
+  <use href="#eye" fill="#01bdc6" transform="translate(1241 0) scale(-1 1)"/>
+</svg>
