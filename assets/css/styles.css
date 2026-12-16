@@ -135,7 +135,8 @@ nav, .contact, .settings > button {
   border: 1px solid var(--rim);
   box-shadow: var(--shadow), 0 0 0 1px #26262d0d;
 }
-.emblem img { display: block; border-radius: 12px; }
+.emblem object, .portrait object { pointer-events: none; }
+.emblem object, .emblem img { display: block; border-radius: 12px; }
 nav, .settings, .settings > button { display: flex; align-items: center; }
 nav { padding: 4px; gap: 2px; border-radius: 99px; }
 nav a {
@@ -208,7 +209,7 @@ h1 em { font-weight: 390; letter-spacing: -.032em; }
   background: var(--glass);
   box-shadow: 0 20px 40px -19px #23212b40, 0 2px 6px #2220280d, 0 0 0 1px var(--line);
 }
-.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.portrait object, .portrait img { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .bio p {
   font-size: clamp(17px, 1.34vw, 18.5px);
   line-height: 1.68;
@@ -371,7 +372,7 @@ article h3 { font-size: clamp(26px, 2.46vw, 35px); letter-spacing: -.03em; }
 @media (max-width: 720px) {
   :root { --gutter: 8vw; --head: 70px; --pad: calc(8vw - 14px); }
   .masthead-inner { grid-template-columns: 1fr auto; }
-  .emblem img { width: 40px; height: 40px; }
+  .emblem object, .emblem img { width: 40px; height: 40px; }
   .settings { gap: 5px; grid-area: 1/2; }
   .settings > button { width: 42px; height: 42px; }
   #menu { display: flex; }
