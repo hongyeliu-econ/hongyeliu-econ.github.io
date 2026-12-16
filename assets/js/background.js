@@ -106,7 +106,7 @@
     const pointer = { x: 0, y: 0, dx: 0, dy: 0, active: false };
     const clamp = n => Math.max(0, Math.min(1, n));
     let width, height, compact, dark, steps, gap, gradient, ribbons, stroke, boat;
-    let dpr, hidden, reduced, desktop, gutter, radius, minY, maxY, weights;
+    let dpr, hidden, reduced, desktop, gutter, radius, minY, maxY, weights, hairline;
     let time = 0, frame = 0, last = 0, settling = 0;
 
     // A smooth spine for each ribbon, with equally spaced heights expressed
@@ -294,7 +294,12 @@
         shape(ribbon);
         const { columns, lines, back } = ribbon;
         const count = columns.length;
-        ctx.lineWidth = compact ? .64 : back ? .72 : .82;
+        // Wider than one bitmap pixel, these long paths can be very costly
+        // to stroke on high-DPI displays. Preserve ink density with alpha.
+        const thickness = compact ? .64 : back ? .72 : .82;
+        const pen = Math.min(thickness, hairline);
+        ctx.lineWidth = pen;
+        const opacity = (dark ? .76 : 1) * thickness / pen;
         for (const line of lines) {
           const { y, v, offset, curl, sin, cos } = line;
           if (dt && settling > last) {
@@ -305,13 +310,20 @@
             line.lo = steps;
             line.hi = -1;
           }
-          ctx.globalAlpha = line.alpha * (dark ? .76 : 1);
-          ctx.beginPath();
+          ctx.globalAlpha = line.alpha * opacity;
           for (let i = 0; i < count; i++) {
             const c = columns[i];
             y[i] = c.center + c.span*v + c.fold*curl + c.sine*sin + c.cosine*cos + offset[i];
-            ctx.lineTo(c.x, y[i]);
           }
+          // Keep every physics sample. Only omit a midpoint from the path
+          // if the straight segment misses it by at most a quarter CSS pixel.
+          ctx.beginPath();
+          ctx.moveTo(0, y[0]);
+          for (let i = 2; i <= steps; i += 2) {
+            if (Math.abs(2*y[i-1] - y[i-2] - y[i]) > .5) ctx.lineTo(columns[i-1].x, y[i-1]);
+            ctx.lineTo(columns[i].x, y[i]);
+          }
+          if (steps % 2) ctx.lineTo(width, y[steps]);
           ctx.stroke();
         }
       }
@@ -451,8 +463,9 @@
     function observe(now, active) {
       const delta = now - previous;
       previous = now;
-      if (delta <= 0 || delta > 150 || !last) return;
-      samples[sample++] = delta;
+      if (delta <= 0 || !last) return;
+      // A stall counts as a late frame, not as the display's refresh rate.
+      if (delta <= 150) samples[sample++] = delta;
       if (sample === samples.length) {
         samples.sort();
         // Average the middle half to reject dropped frames and clock rounding.
@@ -492,21 +505,23 @@
       if (hidden || reduced || !width || !height) return;
       const active = boat || now < settling;
       observe(now, active);
-      const target = active ? (level === 2 ? 48 : 68) : 33;
-      const interval = pulse * Math.max(1, Math.round(1000 / (pulse * target)));
+      // Leave time for scrolling and composition. Allow for small clock
+      // errors so a 59.94/60 Hz display consistently draws every other tick.
+      const target = active ? [30, 20, 15][level] : [20, 15, 10][level];
+      const interval = pulse * Math.ceil(1000 / (pulse * target) - .05);
       if (interval !== period) {
         period = interval;
         due = last + interval;
       }
       // Keep fractional time instead of throwing away the remainder at every draw.
       if (!last || now + pulse * .36 >= due) {
-        const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+        const elapsed = last ? (now - last) / 1000 : 0;
         if (!last || Math.abs(now - due) > pulse * .75) due = now;
         due += period;
         last = now;
-        time += dt;
+        time += elapsed;
         if (refit) fitBitmap();
-        draw(dt);
+        draw(Math.min(.1, elapsed));
       }
       request();
     }
@@ -539,6 +554,7 @@
       const w = Math.max(1, Math.round(width * ratio)), h = Math.max(1, Math.round(height * ratio));
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
+      hairline = .99 / Math.max(w / width, h / height);
       ctx.setTransform(w / width, 0, 0, h / height, 0, 0);
       gradient = ink();
     }

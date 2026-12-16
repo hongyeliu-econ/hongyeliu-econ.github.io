@@ -114,14 +114,16 @@ nav, .contact, .settings > button {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--elevated);
+  background: var(--page);
   border-bottom: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(19px);
-  backdrop-filter: blur(19px);
   opacity: 0;
   transition: opacity .24s;
 }
 .masthead.scrolled::before { opacity: 1; }
+.masthead.scrolled :is(nav, .settings > button) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .masthead-inner {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -262,15 +264,14 @@ h1 em { font-weight: 390; letter-spacing: -.032em; }
   position: absolute;
   z-index: -1;
   inset: 0 calc(-1 * var(--pad));
-  background: var(--glass);
+  /* Tint large surfaces so moving curves don't trigger a full-panel blur. */
+  background: var(--elevated);
   border: 1px solid var(--rim);
   border-radius: 34px;
   box-shadow: 0 12px 45px -16px #19192216, 0 1px 5px #15151908;
-  -webkit-backdrop-filter: blur(15px);
-  backdrop-filter: blur(15px);
 }
-/* Only sustained frame loss switches the two largest glass layers to a tint. */
-.light-backdrop .details::before, .light-backdrop .masthead::before {
+/* On sustained frame loss, drop the smaller glass effects as well. */
+.light-backdrop :is(nav, .contact, .settings > button) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--elevated);
