@@ -18,12 +18,21 @@
   function motion(selector, start) {
     const object = document.querySelector(selector);
     if (!object) return;
-    let stop;
+    let stop, current;
+    let visible = true;
     function sync() {
+      const svg = visible && !document.hidden && !reduced.matches
+        ? object.contentDocument?.querySelector('svg') : null;
+      if (current === svg) return;
       stop?.();
-      stop = null;
-      const svg = object.contentDocument?.querySelector('svg');
-      if (svg && !document.hidden && !reduced.matches) stop = start(svg);
+      current = svg;
+      stop = svg ? start(svg) : null;
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      }, { rootMargin: '80px' }).observe(object);
     }
     object.addEventListener('load', sync);
     document.addEventListener('visibilitychange', sync);
