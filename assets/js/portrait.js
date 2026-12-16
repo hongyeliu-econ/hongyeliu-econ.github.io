@@ -43,13 +43,13 @@
   motion('.portrait object', svg => {
     const symbols = Array.from(svg.querySelectorAll('[data-period]'), (shape, i) => {
       const period = Number(shape.dataset.period) * 1000;
-      return shape.animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.18)' }], {
+      return shape.animate([{ transform: 'scale(.56)' }, { transform: 'scale(1.54)' }], {
         duration: period / 2, delay: -period * (i + 1) / 6,
         iterations: Infinity, direction: 'alternate', easing: 'ease-in-out'
       });
     });
     const eyes = svg.querySelectorAll('#eye animate');
-    const cancelBlink = repeat(() => eyes.forEach(anim => anim.beginElement()), 5000, 10000);
+    const cancelBlink = repeat(() => eyes.forEach(anim => anim.beginElement()), 4000, 8000);
     return () => {
       cancelBlink();
       eyes.forEach(anim => anim.endElement());
