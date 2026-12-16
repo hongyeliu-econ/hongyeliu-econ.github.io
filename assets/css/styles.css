@@ -269,6 +269,12 @@ h1 em { font-weight: 390; letter-spacing: -.032em; }
   -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
 }
+/* Only sustained frame loss switches the two largest glass layers to a tint. */
+.light-backdrop .details::before, .light-backdrop .masthead::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--elevated);
+}
 .section {
   display: grid;
   grid-template-columns: 26% minmax(0,1fr);
