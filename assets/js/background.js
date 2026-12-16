@@ -7,8 +7,10 @@
     }
     let render;
     self.onmessage = ({ data }) => {
-      if (data.canvas) render = createScene(data.canvas, level => self.postMessage({ level }));
-      else render(data);
+      if (data.canvas) {
+        render = createScene(data.canvas, level => self.postMessage({ level }));
+        if (!render) self.postMessage({ fallback: true });
+      } else render?.(data);
     };
     // Check actual animation-frame support before transferring the visible canvas.
     requestAnimationFrame(() => self.postMessage({ ready: true }));
@@ -62,7 +64,7 @@
 
   function fallback() {
     clearTimeout(timeout);
-    if (worker) worker.onerror = worker.onmessage = null;
+    if (worker) worker.onerror = worker.onmessageerror = worker.onmessage = null;
     worker?.terminate();
     worker = null;
     if (send) {
@@ -83,7 +85,7 @@
   try {
     worker = new Worker(document.currentScript.src);
     timeout = setTimeout(fallback, 1400);
-    worker.onerror = fallback;
+    worker.onerror = worker.onmessageerror = fallback;
     worker.onmessage = ({ data }) => {
       if (!worker) return;
       if (data.fallback) return fallback();
@@ -170,15 +172,46 @@
       }
     }
 
-    // Discard input outside the curved band, including the empty area below it.
+    // With zero wave displacement the strand coefficients are bounded by
+    // |v| <= 1, |curl| <= .6 and |sin|, |cos| <= 1. Allow a pixel for rounding.
+    function outsideRestingBand(i, y) {
+      let low = Infinity, high = -Infinity;
+      for (const ribbon of ribbons) {
+        const c = ribbon.columns[i];
+        const extent = Math.abs(c.span) + .6*Math.abs(c.fold) + Math.abs(c.sine) + Math.abs(c.cosine) + 1;
+        low = Math.min(low, c.center - extent);
+        high = Math.max(high, c.center + extent);
+      }
+      return y < low - radius || y > high + radius;
+    }
+
     // Check the entire footprint, so a steep strand still responds from the side.
     function near(x, y) {
       const start = Math.max(0, Math.floor((x - radius) / gap));
       const end = Math.min(steps, Math.ceil((x + radius) / gap));
-      for (let i = start; i <= end; i++) {
+      // Start at the nearest column, then check the remaining footprint.
+      // A column is valid for every pointer event until the next draw.
+      const center = Math.max(start, Math.min(end, Math.round(x / gap)));
+      const radiusSquared = radius * radius;
+      for (let n = 0; n <= end - start; n++) {
+        const i = n <= center - start ? center - n : start + n;
         const dx = x - i*gap;
+        if (dx*dx >= radiusSquared) continue;
+        if (minY[i] === Infinity) {
+          if (settling <= last && outsideRestingBand(i, y)) continue;
+          let low = Infinity, high = -Infinity;
+          for (const ribbon of ribbons) {
+            for (const line of ribbon.lines) {
+              const value = line.y[i];
+              if (value < low) low = value;
+              if (value > high) high = value;
+            }
+          }
+          minY[i] = low;
+          maxY[i] = high;
+        }
         const dy = Math.max(0, minY[i] - y, y - maxY[i]);
-        if (dx*dx + dy*dy < radius*radius) return true;
+        if (dx*dx + dy*dy < radiusSquared) return true;
       }
       return false;
     }
@@ -223,11 +256,16 @@
       for (let s = 0; s < substeps; s++) {
         lo = Math.max(0, lo-1);
         hi = Math.min(steps, hi+1);
+        // Carry the old left neighbour. Every bend still uses the previous
+        // step's three positions, even though we update this array in place.
+        let left = offset[lo ? lo-1 : 0];
         for (let i = lo; i <= hi; i++) {
-          const bend = offset[i ? i-1 : 0] + offset[i < steps ? i+1 : steps] - 2*offset[i];
-          speed[i] += h * (rate*rate*bend - 61*offset[i] - 7.3*speed[i]);
+          const center = offset[i];
+          const bend = left + offset[i < steps ? i+1 : steps] - 2*center;
+          speed[i] += h * (rate*rate*bend - 61*center - 7.3*speed[i]);
+          offset[i] = center + h*speed[i];
+          left = center;
         }
-        for (let i = lo; i <= hi; i++) offset[i] += h * speed[i];
       }
       // Discard only negligible tails. Both displacement and velocity must be
       // at rest so we never cut off a wave as it crosses its equilibrium.
@@ -250,14 +288,15 @@
       ctx.strokeStyle = gradient;
       ctx.lineJoin = 'round';
       const pull = dt && settling > last ? footprint() : null;
-      minY.fill(Infinity);
-      maxY.fill(-Infinity);
+      minY.fill(Infinity); // Invalidate cached column bounds until needed.
+
       for (const ribbon of ribbons) {
         shape(ribbon);
         const { columns, lines, back } = ribbon;
+        const count = columns.length;
         ctx.lineWidth = compact ? .64 : back ? .72 : .82;
         for (const line of lines) {
-          const { y, v, offset } = line;
+          const { y, v, offset, curl, sin, cos } = line;
           if (dt && settling > last) {
             if (pull || line.hi >= 0) disturb(line, dt, back, pull);
           } else if (line.hi >= 0 && settling <= last) {
@@ -268,12 +307,9 @@
           }
           ctx.globalAlpha = line.alpha * (dark ? .76 : 1);
           ctx.beginPath();
-          for (let i = 0; i <= steps; i++) {
+          for (let i = 0; i < count; i++) {
             const c = columns[i];
-            const value = c.center + c.span*v + c.fold*line.curl + c.sine*line.sin + c.cosine*line.cos + offset[i];
-            y[i] = value;
-            if (value < minY[i]) minY[i] = value;
-            if (value > maxY[i]) maxY[i] = value;
+            y[i] = c.center + c.span*v + c.fold*curl + c.sine*sin + c.cosine*cos + offset[i];
             ctx.lineTo(c.x, y[i]);
           }
           ctx.stroke();
@@ -293,14 +329,15 @@
 
     function play(now) {
       const {x, y} = pointer;
+      const fresh = !stroke || now - stroke.last > 2600;
+      const dx = fresh ? 0 : x - stroke.x, dy = fresh ? 0 : y - stroke.y;
+      const length = Math.hypot(dx, dy);
+      if (!fresh && length < 52) return;
       if (!ribbons.some(ribbon => ribbon.lines.some(line => Math.abs(surface(line, x) - y) < 90))) return;
-      if (!stroke || now - stroke.last > 2600) {
+      if (fresh) {
         stroke = { x, y, last: now, dx: 0, dy: 0, count: 0 };
         return;
       }
-      const dx = x - stroke.x, dy = y - stroke.y;
-      const length = Math.hypot(dx, dy);
-      if (length < 52) return;
       // Count new directions, independent of mouse polling rate. One long
       // sweep counts only once, even if it spans the entire viewport.
       if (dx * stroke.dx + dy * stroke.dy < .25 * length) stroke.count++;
@@ -409,6 +446,7 @@
     // Integer divisors give equal spacing on 60, 75, 90, 120 and 144 Hz displays.
     const samples = new Float32Array(32);
     let sample = 0, pulse = 1000/60, previous = 0, due = 0, period = 0;
+    let reference = 1000/30;
     let level = 0, windowStart = 0, late = 0, total = 0, stable = 0, refit = false;
     function observe(now, active) {
       const delta = now - previous;
@@ -421,13 +459,16 @@
         let mean = 0;
         for (let i = 8; i < 24; i++) mean += samples[i] / 16;
         const measured = Math.max(4, Math.min(1000/30, mean));
+        // Remember a demonstrated cadence. A steady 30 or 40 Hz callback
+        // stream alone is not evidence that the renderer is dropping frames.
+        reference = Math.min(reference, measured);
         if (Math.abs(measured - pulse) > pulse * .05) pulse = measured;
         sample = 0;
       }
       // A single hiccup or window resize must not lower rendering quality.
       if (!windowStart) windowStart = now;
       total++;
-      if (delta > (active ? 23 : 38)) late++;
+      if (delta > Math.max(active ? 23 : 38, 1.35 * reference)) late++;
       if (now - windowStart < 2000) return;
       const slow = late > total * .20;
       stable = late < total * .025 ? stable + 1 : 0;
@@ -510,10 +551,15 @@
       const recolor = state.dark !== dark;
       if (state.desktop !== desktop) stroke = boat = null;
       ({ width, height, dpr, dark, hidden, reduced, desktop, gutter } = state);
+      // Crossing displays can change pixel density without changing CSS size.
+      // Discard the old timing window without restarting a wave or boat.
+      if (hidden || resized || scale || changed) {
+        reference = 1000/30;
+        previous = sample = windowStart = late = total = stable = 0;
+      }
       if (hidden || reduced || resized || changed) {
         cancelAnimationFrame(frame);
-        frame = last = due = previous = period = sample = 0;
-        windowStart = late = total = stable = 0;
+        frame = last = due = period = 0;
         release();
         settling = 0;
         boat = null;

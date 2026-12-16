@@ -70,26 +70,32 @@
   }
 
   const links = Array.from(nav.querySelectorAll('a'));
-  const sections = links.map(link => document.querySelector(link.hash));
+  const hashes = links.map(link => link.hash);
+  const sections = hashes.map(hash => document.querySelector(hash));
   let current, scheduled = false;
   function updateNav() {
     scheduled = false;
-    header.classList.toggle('scrolled', scrollY > 12);
+    const y = scrollY;
+    const height = innerHeight;
     const top = header.offsetHeight;
-    const bottom = scrollY + innerHeight >= root.scrollHeight - 2;
-    const requested = links.findIndex(link => link.hash === location.hash);
-    const tops = sections.map(section => section.getBoundingClientRect().top);
-    let index = 0;
-    tops.forEach((position, i) => {
-      if (position <= top + innerHeight * .26) index = i;
-    });
+    const bottom = y + height >= root.scrollHeight - 2;
+    const requested = hashes.indexOf(location.hash);
+    // About is the default. Only the remaining sections can change the result.
+    let index = 0, requestedTop;
+    for (let i = 1; i < sections.length; i++) {
+      const position = sections[i].getBoundingClientRect().top;
+      if (i === requested) requestedTop = position;
+      if (position <= top + height * .26) index = i;
+    }
     // On tall screens, Research and Education may share a scroll position.
     if (bottom) {
-      if (requested > 0 && tops[requested] >= top - 2) index = requested;
-      else if (scrollY > 1) index = links.length - 1;
-    } else if (requested > index && scrollY > 1 && tops[requested] < innerHeight * .48) {
+      if (requested > 0 && requestedTop >= top - 2) index = requested;
+      else if (y > 1) index = links.length - 1;
+    } else if (requested > index && y > 1 && requestedTop < height * .48) {
       index = requested;
     }
+    // Read layout before changing the sticky header's style.
+    header.classList.toggle('scrolled', y > 12);
     if (current === index) return;
     current = index;
     links.forEach((link, i) => {
